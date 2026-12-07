@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="theme-color" content="#07090f" />
+<link rel="manifest" href="./manifest.json" />
+<title>Velvet Gallery</title>
+<style>
+  :root{
+    --bg:#07090f;--card:#101420;--card2:#171d2e;--line:#222b42;
+    --txt:#eef2ff;--dim:#8995b3;--acc:#ff6b9d;--cyan:#3ed6ff;--green:#3ddc97;--amber:#ffc24b;--red:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+  /* Lock Screen */
+  .lock-screen{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at top,#1c1630,#07090f 65%);display:flex;align-items:center;justify-content:center;padding:20px}
+  .lock-screen[hidden]{display:none}
+  .lock-card{width:100%;max-width:380px;background:rgba(16,20,32,.95);border:1px solid var(--line);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 28px 60px -20px #000;text-align:center}
+  .lock-icon{width:54px;height:54px;margin:0 auto;border-radius:16px;display:grid;place-items:center;font-size:1.5rem;background:linear-gradient(135deg,var(--acc),#7c9cff);color:#fff}
+  .lock-card h1{font-size:1.2rem}
+  .lock-card p{font-size:.8rem;color:var(--dim);line-height:1.45}
+
+  /* Sticky Top Nav */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px}
+  .nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem}
+  .brand span.dot{width:10px;height:10px;border-radius:50%;background:#55607d;display:inline-block}
+  .brand span.dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .nav-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+  .btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:7px 11px;border-radius:10px;font-size:.78rem;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+  .btn:hover{border-color:#3a496d}
+  .btn.pri{background:linear-gradient(135deg,var(--acc),#8a63ff);border-color:transparent;color:#fff}
+  .btn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(62,214,255,.1)}
+  .btn.warn{border-color:rgba(255,194,75,.5);color:var(--amber)}
+  .btn.danger{border-color:#45232c;color:var(--red)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* Filter Bar */
+  .controls{max-width:1100px;margin:12px auto 0;padding:0 14px;display:flex;flex-direction:column;gap:9px}
+  .search-row{display:flex;gap:8px;flex-wrap:wrap}
+  .input{width:100%;background:#0b0e17;border:1px solid var(--line);border-radius:11px;padding:9px 12px;color:var(--txt);font-size:.85rem;font-family:inherit;outline:none}
+  .input:focus{border-color:var(--acc)}
+  .search-row .input{flex:1;min-width:180px}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pill{padding:5px 11px;border-radius:999px;font-size:.74rem;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--dim);cursor:pointer}
+  .pill.on{background:rgba(255,107,157,.18);border-color:var(--acc);color:#fff}
+  .pill.cyan.on{background:rgba(62,214,255,.16);border-color:var(--cyan);color:#d7f8ff}
+
+  /* Main Container */
+  .main{max-width:1100px;margin:14px auto 80px;padding:0 14px}
+
+  /* FEED IG MODE */
+  .feed-wrap{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+  .ig-post{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .ig-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;gap:8px}
+  .ig-user{display:flex;align-items:center;gap:9px;min-width:0}
+  .ig-ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#6b7cff);display:grid;place-items:center;font-size:.85rem;flex-shrink:0}
+  .ig-title{font-size:.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ig-sub{font-size:.7rem;color:var(--dim)}
+  .ig-media{position:relative;background:#05070c;display:grid;place-items:center;min-height:260px}
+  .ig-media img{width:100%;max-height:76vh;object-fit:contain;display:block}
+  .ig-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:44px;border-radius:10px;border:none;background:rgba(7,9,15,.68);color:#fff;font-size:1.3rem;cursor:pointer}
+  .ig-nav.prev{left:8px}.ig-nav.next{right:8px}
+  .ig-idx{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);color:#fff;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px}
+  .ig-actions{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-top:1px solid #182034;gap:6px;flex-wrap:wrap}
+  .ig-cap{padding:4px 14px 14px;font-size:.86rem;line-height:1.5;color:#f5d5e6}
+  .ig-cap b{color:#fff;font-style:normal;margin-right:5px}
+
+  /* GRID MODE */
+  .grid-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+  .g-card{position:relative;aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+  .g-card img{width:100%;height:100%;object-fit:cover;display:block}
+  .g-badge{position:absolute;top:7px;left:7px;background:rgba(7,9,15,.78);border:1px solid rgba(255,255,255,.15);font-size:.64rem;font-weight:700;padding:2px 7px;border-radius:999px}
+  .g-star{position:absolute;top:7px;right:7px;background:rgba(7,9,15,.72);border:none;color:#9aa5c2;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:.85rem}
+  .g-star.on{color:var(--amber)}
+  .g-cap{position:absolute;left:0;right:0;bottom:0;padding:20px 8px 7px;background:linear-gradient(transparent,rgba(5,7,12,.92));font-size:.7rem;color:#ffd8eb;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* Blur Mode */
+  body.blur-on .ig-media img,body.blur-on .g-card img,body.blur-on .lb-img{filter:blur(24px) brightness(.6)!important}
+  body.blur-on .g-cap,body.blur-on .ig-cap{filter:blur(5px);opacity:.35}
+
+  /* Modals */
+  .backdrop{position:fixed;inset:0;z-index:200;background:rgba(4,6,12,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+  .backdrop.open{display:flex}
+  .mbox{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:11px}
+  .mbox.wide{max-width:780px}
+  .lb-img{width:100%;max-height:66vh;object-fit:contain;border-radius:12px;background:#05070c}
+  .field label{display:block;font-size:.74rem;color:var(--dim);margin-bottom:4px;font-weight:600}
+  .empty{text-align:center;padding:60px 20px;color:var(--dim);font-size:.86rem;border:1px dashed var(--line);border-radius:16px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--green);color:#042419;font-weight:800;font-size:.8rem;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:9999}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h1 id="lockTitle">Velvet Gallery Terkunci</h1>
+    <p id="lockDesc">Masukkan Master Password untuk membuka kunci kredensial Koofr &amp; galeri.</p>
+    <input class="input" id="pwd1" type="password" placeholder="Master Password…" autocomplete="off" />
+    <input class="input" id="pwd2" type="password" placeholder="Ulangi Master Password…" autocomplete="off" hidden />
+    <button class="btn pri" id="lockBtn" style="justify-content:center;padding:11px">Buka</button>
+    <div id="lockCooldown" style="font-size:.75rem;color:var(--red);min-height:18px"></div>
+  </div>
+</div>
+
+<!-- APP CONTENT (Hidden until unlocked) -->
+<div id="appRoot" hidden>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="dot" id="koofrDot"></span>
+        <span>Velvet Gallery</span>
+      </div>
+      <div class="nav-btns">
+        <button class="btn on" id="modeFeedBtn" onclick="setViewMode('feed')">📱 Feed</button>
+        <button class="btn" id="modeGridBtn" onclick="setViewMode('grid')">▦ Grid</button>
+        <button class="btn pri" id="syncBtn" onclick="syncCloud()">🔄 Sync</button>
+        <button class="btn" id="blurBtn" onclick="toggleBlur()">👁 Blur</button>
+        <button class="btn" onclick="openSettings()">⚙</button>
+        <button class="btn danger" onclick="lockApp()" title="Kunci sekarang">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="search-row">
+      <input class="input" id="searchInput" placeholder="Cari caption atau judul…" oninput="renderView()" />
+      <button class="btn" id="classifyBtn" onclick="classifyUnknownWithGemini()" title="Pisahkan Foto Asli vs Gambar AI otomatis pakai Gemini">🤖 Cek Asli/AI</button>
+    </div>
+    <div class="pills" id="aiFilterPills">
+      <button class="pill cyan on" data-ai="all" onclick="setAiFilter('all')">Gabung (Semua)</button>
+      <button class="pill cyan" data-ai="ai" onclick="setAiFilter('ai')">🤖 Gambar AI</button>
+      <button class="pill cyan" data-ai="real" onclick="setAiFilter('real')">📷 Foto Asli</button>
+      <button class="pill" id="favFilterPill" onclick="toggleFavFilter()">★ Favorit</button>
+    </div>
+    <div class="pills" id="genderPills"></div>
+  </section>
+
+  <main class="main">
+    <div id="galleryContainer"></div>
+    <div id="emptyBox" class="empty" hidden>Belum ada gambar. Buka <b>⚙ Pengaturan</b> untuk menyambungkan Koofr Cloud lalu tekan <b>🔄 Sync</b>.</div>
+  </main>
+</div>
+
+<!-- LIGHTBOX (untuk Grid / Info) -->
+<div class="backdrop" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+  <div class="mbox wide" id="lightboxBody"></div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="backdrop" id="settingsModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>⚙ Koofr, AI &amp; Keamanan</h3>
+      <button class="btn" onclick="document.getElementById('settingsModal').classList.remove('open')">×</button>
+    </div>
+    <div style="font-size:.74rem;color:var(--dim)">Semua kredensial di bawah dienkripsi <b>AES-256</b> di HP menggunakan Master Password kamu.</div>
+    <div class="field"><label>URL Cloudflare Worker Proxy</label><input class="input" id="cfgWorker" placeholder="https://hidden-bird-f45b.xxx.workers.dev" /></div>
+    <div class="field"><label>URL Folder WebDAV Koofr</label><input class="input" id="cfgUrl" placeholder="https://app.koofr.net/dav/Koofr/PromptVault" /></div>
+    <div class="field"><label>Email Koofr</label><input class="input" id="cfgUser" /></div>
+    <div class="field"><label>App Password WebDAV Koofr</label><input class="input" id="cfgPass" type="password" /></div>
+    <div class="field"><label>Password Enkripsi File (TVAULT1)</label><input class="input" id="cfgEnc" type="password" /></div>
+    <div class="field"><label>Gemini API Key (opsional — untuk filter Asli vs AI)</label><input class="input" id="cfgGemini" type="password" placeholder="AIza…" /></div>
+    <div class="field"><label>Auto-Lock saat diam</label>
+      <select class="input" id="cfgAutoLock">
+        <option value="120000">2 menit</option>
+        <option value="300000">5 menit</option>
+        <option value="0">Mati</option>
+      </select>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:.8rem;cursor:pointer">
+      <input type="checkbox" id="cfgBlurHide" checked /> Otomatis Blur saat pindah tab / keluar Chrome
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn pri" onclick="saveSettings()">Simpan &amp; Sync</button>
+      <button class="btn" onclick="clearViewerCache()">🧹 Hapus Cache Gambar</button>
+      <button class="btn danger" onclick="changeMasterPassword()">🔑 Ganti Master Password</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="./app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+</body>
+</html>

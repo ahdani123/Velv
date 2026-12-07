@@ -1,0 +1,6 @@
+{
+  "name": "Velvet Gallery",
+  "description": "Encrypted private photo and AI art gallery PWA with Koofr WebDAV sync, AES-256 vault security, Feed/Grid views, and AI vs Real filtering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
