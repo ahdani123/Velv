@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
@@ -35,6 +36,7 @@ function isAllowedWebDavUrl(rawUrl: string): URL | null {
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
 
   app.use('/api/classify', express.json({ limit: '15mb' }));
 
@@ -173,13 +175,17 @@ async function startServer() {
     });
   } else {
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: {
+        middlewareMode: true,
+        ws: { server: httpServer },
+        hmr: process.env.DISABLE_HMR === 'true' ? false : true,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Velvet Gallery server running on http://0.0.0.0:${PORT}`);
   });
 }
